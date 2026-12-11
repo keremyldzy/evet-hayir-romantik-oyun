@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>💖 Bir Sorum Var 💖</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+    background: linear-gradient(135deg, #ffd1e3 0%, #ffb6d5 50%, #ff9cc7 100%);
+    display: flex; align-items: center; justify-content: center;
+    user-select: none;
+  }
+  .floating-heart {
+    position: fixed; bottom: -40px; pointer-events: none;
+    animation: rise linear forwards; opacity: .7; z-index: 0;
+  }
+  @keyframes rise {
+    to { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+  .card {
+    position: relative; z-index: 1;
+    background: rgba(255,255,255,.55);
+    backdrop-filter: blur(8px);
+    padding: 40px 30px; border-radius: 30px;
+    box-shadow: 0 15px 40px rgba(255, 64, 129, .3);
+    text-align: center; width: min(90vw, 460px);
+  }
+  .gif { font-size: 90px; animation: bounce 1.2s infinite; display: inline-block; }
+  @keyframes bounce { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-12px) } }
+  h1 { color: #d6336c; font-size: clamp(24px, 6vw, 34px); margin: 15px 0 30px; }
+  .buttons { display: flex; gap: 20px; justify-content: center; align-items: center; min-height: 70px; }
+  button {
+    border: none; cursor: pointer; font-weight: bold; border-radius: 50px;
+    padding: 14px 36px; font-size: 20px; color: #fff;
+    transition: transform .2s, font-size .3s, padding .3s;
+    font-family: inherit;
+  }
+  #yes { background: #ff3d7f; box-shadow: 0 6px 18px rgba(255,61,127,.5); }
+  #yes:hover { transform: scale(1.08); }
+  #no  { background: #b0b0b0; transition: left .25s ease, top .25s ease; z-index: 10; }
+  .result { display: none; }
+  .result h1 { margin-bottom: 10px; }
+  .result p { color: #c2185b; font-size: 18px; }
+</style>
+</head>
+<body>
+
+<div class="card" id="question">
+  <div class="gif">🥺</div>
+  <h1>Benimle sevgili olur musun? 💕</h1>
+  <div class="buttons">
+    <button id="yes">Evet 💖</button>
+    <button id="no">Hayır 😢</button>
+  </div>
+</div>
+
+<div class="card result" id="result">
+  <div class="gif">🥰</div>
+  <h1>Biliyordum!! 💖💖💖</h1>
+  <p>Seni çok seviyorum 😘</p>
+</div>
+
+<script>
+  const noBtn = document.getElementById('no');
+  const yesBtn = document.getElementById('yes');
+  const texts = ["Hayır 😢", "Emin misin? 🤨", "Bir daha düşün 🥺", "Kalbimi kırma 💔",
+                 "Son şansın 😭", "Yakalayamazsın 😜", "Olmaz öyle şey 😤", "Evet'e bas artık 😅"];
+  let count = 0, yesScale = 1;
+
+  function moveNo() {
+    // ilk kaçışta butonu sayfaya sabitle
+    if (noBtn.style.position !== 'fixed') {
+      const r = noBtn.getBoundingClientRect();
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = r.left + 'px';
+      noBtn.style.top = r.top + 'px';
+    }
+    const pad = 20;
+    const maxX = window.innerWidth - noBtn.offsetWidth - pad;
+    const maxY = window.innerHeight - noBtn.offsetHeight - pad;
+    let x, y, tries = 0;
+    const cur = noBtn.getBoundingClientRect();
+    do { // mevcut yerden yeterince uzağa git
+      x = pad + Math.random() * (maxX - pad);
+      y = pad + Math.random() * (maxY - pad);
+      tries++;
+    } while (Math.hypot(x - cur.left, y - cur.top) < 150 && tries < 30);
+    noBtn.style.left = x + 'px';
+    noBtn.style.top = y + 'px';
+
+    count++;
+    noBtn.textContent = texts[count % texts.length];
+    yesScale = Math.min(yesScale + 0.1, 2.2);
+    yesBtn.style.transform = `scale(${yesScale})`;
+  }
+
+  // imleç yaklaşınca bile kaç
+  document.addEventListener('mousemove', e => {
+    const r = noBtn.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (Math.hypot(e.clientX - cx, e.clientY - cy) < Math.max(r.width, r.height) * 0.9) moveNo();
+  });
+  noBtn.addEventListener('mouseenter', moveNo);
+  noBtn.addEventListener('touchstart', e => { e.preventDefault(); moveNo(); }, { passive: false });
+  noBtn.addEventListener('click', e => { e.preventDefault(); moveNo(); });
+
+  yesBtn.addEventListener('click', () => {
+    document.getElementById('question').style.display = 'none';
+    noBtn.style.display = 'none';
+    document.getElementById('result').style.display = 'block';
+    for (let i = 0; i < 60; i++) setTimeout(spawnHeart, i * 60);
+    setInterval(spawnHeart, 150);
+  });
+
+  function spawnHeart() {
+    const h = document.createElement('div');
+    h.className = 'floating-heart';
+    h.textContent = ['💖','💕','💗','💘','💝','❤️','🌸'][Math.floor(Math.random() * 7)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (16 + Math.random() * 30) + 'px';
+    h.style.animationDuration = (3 + Math.random() * 4) + 's';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 7000);
+  }
+  setInterval(spawnHeart, 700); // arka planda hafif kalpler
+</script>
+</body>
+</html>
