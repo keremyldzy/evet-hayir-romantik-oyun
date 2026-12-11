@@ -1,131 +1,188 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>💖 Bir Sorum Var 💖</title>
+<meta charset="utf-8">
+<title>Bir sorum var…</title>
+<meta name="claude:search" content="Pembe arka planlı romantik bir soru sayfası. Ekranda Evet ve Hayır düğmeleri var; Hayır düğmesine imleç yaklaşınca kaçıyor, tıklanamıyor. Evet'e basınca kalp yağmuru çıkıyor. Sevgili sürprizi, 'benimle çıkar mısın' tarzı eğlenceli bir oyun.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; overflow: hidden; }
-  body {
-    font-family: "Segoe UI", "Trebuchet MS", sans-serif;
-    background: linear-gradient(135deg, #ffd1e3 0%, #ffb6d5 50%, #ff9cc7 100%);
-    display: flex; align-items: center; justify-content: center;
-    user-select: none;
-  }
-  .floating-heart {
-    position: fixed; bottom: -40px; pointer-events: none;
-    animation: rise linear forwards; opacity: .7; z-index: 0;
-  }
-  @keyframes rise {
-    to { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
-  }
-  .card {
-    position: relative; z-index: 1;
-    background: rgba(255,255,255,.55);
-    backdrop-filter: blur(8px);
-    padding: 40px 30px; border-radius: 30px;
-    box-shadow: 0 15px 40px rgba(255, 64, 129, .3);
-    text-align: center; width: min(90vw, 460px);
-  }
-  .gif { font-size: 90px; animation: bounce 1.2s infinite; display: inline-block; }
-  @keyframes bounce { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-12px) } }
-  h1 { color: #d6336c; font-size: clamp(24px, 6vw, 34px); margin: 15px 0 30px; }
-  .buttons { display: flex; gap: 20px; justify-content: center; align-items: center; min-height: 70px; }
-  button {
-    border: none; cursor: pointer; font-weight: bold; border-radius: 50px;
-    padding: 14px 36px; font-size: 20px; color: #fff;
-    transition: transform .2s, font-size .3s, padding .3s;
-    font-family: inherit;
-  }
-  #yes { background: #ff3d7f; box-shadow: 0 6px 18px rgba(255,61,127,.5); }
-  #yes:hover { transform: scale(1.08); }
-  #no  { background: #b0b0b0; transition: left .25s ease, top .25s ease; z-index: 10; }
-  .result { display: none; }
-  .result h1 { margin-bottom: 10px; }
-  .result p { color: #c2185b; font-size: 18px; }
+:root{
+  --bg:#ffd1e3; --bg2:#ffb3d1; --ink:#7a1747; --yes:#e8336f; --yes-ink:#fff;
+  --no:#fff; --no-ink:#7a1747; --heart:#e8336f;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --bg:#ff9fc4; --bg2:#ff7fb0; }
+}
+:root[data-theme="dark"]{ --bg:#ff9fc4; --bg2:#ff7fb0; }
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{
+  margin:0;height:100%;overflow:hidden;
+  background:radial-gradient(circle at 30% 20%,var(--bg),var(--bg2));
+  color:var(--ink);font-family:'Fredoka',system-ui,sans-serif;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+}
+main{padding:24px;max-width:560px}
+h1{font-family:'Pacifico',cursive,serif;font-weight:400;font-size:clamp(2rem,8vw,3.4rem);line-height:1.2;margin:0 0 .6em}
+.emoji{font-size:4rem;display:block;margin-bottom:.2em;animation:beat 1.2s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+.row{display:flex;gap:18px;justify-content:center;align-items:center;min-height:90px}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;cursor:pointer;padding:.7em 1.8em;font-size:1.25rem;box-shadow:0 6px 18px rgba(122,23,71,.25)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#yes,#again{background:var(--yes);color:var(--yes-ink);transition:transform .2s}
+#again{margin-top:.5rem}
+#no{background:var(--no);color:var(--no-ink);transition:left .18s ease-out,top .18s ease-out,transform .18s ease-out}
+#no.free{position:fixed;z-index:5}
+#msg{min-height:1.5em;margin-top:1rem;font-size:1.05rem}
+.fin,.where,.district{display:none}
+.done .ask,.step-where .ask,.step-district .ask{display:none}
+.done .fin,.step-where .where,.step-district .district{display:block}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:380px;margin:0 auto}
+.opt,.dopt{background:var(--no);color:var(--no-ink);font-size:1.1rem;padding:.8em 1em}
+.opt:hover,.dopt:hover{background:var(--yes);color:var(--yes-ink)}
+#placeMsg{font-size:1.25rem;margin:0 0 1rem;white-space:pre-line}
+.heart{position:fixed;top:-40px;font-size:28px;pointer-events:none;animation:fall linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.8}}
+@media (prefers-reduced-motion:reduce){.emoji{animation:none}.heart{animation-duration:3s!important}}
 </style>
 </head>
 <body>
-
-<div class="card" id="question">
-  <div class="gif">🥺</div>
-  <h1>Benimle sevgili olur musun? 💕</h1>
-  <div class="buttons">
-    <button id="yes">Evet 💖</button>
-    <button id="no">Hayır 😢</button>
+<main>
+  <div class="ask">
+    <span class="emoji">💗</span>
+    <h1>Şevval, benimle çıkar mısın?</h1>
+    <div class="row">
+      <button id="yes">Evet 💕</button>
+      <button id="no">Hayır</button>
+    </div>
+    <div id="msg" aria-live="polite"></div>
   </div>
-</div>
-
-<div class="card result" id="result">
-  <div class="gif">🥰</div>
-  <h1>Biliyordum!! 💖💖💖</h1>
-  <p>Seni çok seviyorum 😘</p>
-</div>
-
+  <div class="where">
+    <span class="emoji">📍</span>
+    <h1>Peki nasıl bir yerde buluşalım?</h1>
+    <div class="opts">
+      <button class="opt" data-msg="Sahil randevusu kesinleşti 🌊">🌊 Sahil</button>
+      <button class="opt" data-msg="Kafede buluşuyoruz ☕">☕ Kafe</button>
+      <button class="opt" data-msg="AVM'de geziyoruz 🛍️">🛍️ AVM</button>
+      <button class="opt" data-msg="Sinemaya gidiyoruz 🎬">🎬 Sinema</button>
+      <button class="opt" data-msg="Parkta yürüyüş yapıyoruz 🌳">🌳 Park</button>
+      <button class="opt" data-msg="Yemeğe gidiyoruz 🍝">🍝 Yemek</button>
+      <button class="opt" data-msg="Sürprizi bana bırak 😘">😘 Sen seç</button>
+    </div>
+  </div>
+  <div class="district">
+    <span class="emoji">🗺️</span>
+    <h1>Peki nerede buluşalım?</h1>
+    <div class="opts">
+      <button class="dopt">Pendik</button>
+      <button class="dopt">Ataşehir</button>
+      <button class="dopt">Kadıköy</button>
+      <button class="dopt">Beykoz</button>
+      <button class="dopt">Maltepe</button>
+    </div>
+  </div>
+  <div class="fin">
+    <span class="emoji">🥰</span>
+    <h1>Biliyordum!<br>Ben de seninle çıkarım 💖</h1>
+    <p id="placeMsg"></p>
+    <button id="again">Tekrar oyna 🔁</button>
+  </div>
+</main>
 <script>
-  const noBtn = document.getElementById('no');
-  const yesBtn = document.getElementById('yes');
-  const texts = ["Hayır 😢", "Emin misin? 🤨", "Bir daha düşün 🥺", "Kalbimi kırma 💔",
-                 "Son şansın 😭", "Yakalayamazsın 😜", "Olmaz öyle şey 😤", "Evet'e bas artık 😅"];
-  let count = 0, yesScale = 1;
+(function(){
+  var yes=document.getElementById('yes'), no=document.getElementById('no'), msg=document.getElementById('msg');
+  var lines=['Yakalayamazsın 😏','Biraz daha dene 😜','Olmaz öyle şey 🙈','Parmağın mı yetmiyor? 😂','Evet\u2019e bas artık 🥺','Hayır diye bir seçenek yok 💅'];
+  var dodges=0, scale=1, noScale=1, last=0;
 
-  function moveNo() {
-    // ilk kaçışta butonu sayfaya sabitle
-    if (noBtn.style.position !== 'fixed') {
-      const r = noBtn.getBoundingClientRect();
-      noBtn.style.position = 'fixed';
-      noBtn.style.left = r.left + 'px';
-      noBtn.style.top = r.top + 'px';
+  function jump(){
+    var w=window.innerWidth,h=window.innerHeight,bw=no.offsetWidth,bh=no.offsetHeight;
+    if(!no.classList.contains('free')){
+      var r=no.getBoundingClientRect();
+      no.classList.add('free');
+      no.style.left=r.left+'px';no.style.top=r.top+'px';
     }
-    const pad = 20;
-    const maxX = window.innerWidth - noBtn.offsetWidth - pad;
-    const maxY = window.innerHeight - noBtn.offsetHeight - pad;
-    let x, y, tries = 0;
-    const cur = noBtn.getBoundingClientRect();
-    do { // mevcut yerden yeterince uzağa git
-      x = pad + Math.random() * (maxX - pad);
-      y = pad + Math.random() * (maxY - pad);
-      tries++;
-    } while (Math.hypot(x - cur.left, y - cur.top) < 150 && tries < 30);
-    noBtn.style.left = x + 'px';
-    noBtn.style.top = y + 'px';
-
-    count++;
-    noBtn.textContent = texts[count % texts.length];
-    yesScale = Math.min(yesScale + 0.1, 2.2);
-    yesBtn.style.transform = `scale(${yesScale})`;
+    var cur=no.getBoundingClientRect(),x,y,t=0;
+    do{
+      x=Math.random()*(w-bw-24)+12;
+      y=Math.random()*(h-bh-24)+12;
+      t++;
+    }while(t<30 && Math.hypot(x-cur.left,y-cur.top)<Math.min(w,h)*0.3);
+    no.style.left=x+'px';no.style.top=y+'px';
+    var now=Date.now();
+    if(now-last>600){
+      last=now;
+      dodges++;
+      msg.textContent=lines[dodges%lines.length];
+      scale=Math.min(scale+0.06,2);
+      yes.style.transform='scale('+scale+')';
+      noScale=Math.max(noScale*0.92,0.4);
+      no.style.transform='scale('+noScale+')';
+    }
   }
 
-  // imleç yaklaşınca bile kaç
-  document.addEventListener('mousemove', e => {
-    const r = noBtn.getBoundingClientRect();
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    if (Math.hypot(e.clientX - cx, e.clientY - cy) < Math.max(r.width, r.height) * 0.9) moveNo();
-  });
-  noBtn.addEventListener('mouseenter', moveNo);
-  noBtn.addEventListener('touchstart', e => { e.preventDefault(); moveNo(); }, { passive: false });
-  noBtn.addEventListener('click', e => { e.preventDefault(); moveNo(); });
-
-  yesBtn.addEventListener('click', () => {
-    document.getElementById('question').style.display = 'none';
-    noBtn.style.display = 'none';
-    document.getElementById('result').style.display = 'block';
-    for (let i = 0; i < 60; i++) setTimeout(spawnHeart, i * 60);
-    setInterval(spawnHeart, 150);
+  no.addEventListener('pointerenter',jump);
+  no.addEventListener('pointerdown',function(e){e.preventDefault();jump();});
+  no.addEventListener('touchstart',function(e){e.preventDefault();jump();},{passive:false});
+  no.addEventListener('click',function(e){e.preventDefault();jump();});
+  document.addEventListener('pointermove',function(e){
+    if(!no.classList.contains('free'))return;
+    var r=no.getBoundingClientRect();
+    var cx=r.left+r.width/2, cy=r.top+r.height/2;
+    if(Math.hypot(e.clientX-cx,e.clientY-cy)<110)jump();
   });
 
-  function spawnHeart() {
-    const h = document.createElement('div');
-    h.className = 'floating-heart';
-    h.textContent = ['💖','💕','💗','💘','💝','❤️','🌸'][Math.floor(Math.random() * 7)];
-    h.style.left = Math.random() * 100 + 'vw';
-    h.style.fontSize = (16 + Math.random() * 30) + 'px';
-    h.style.animationDuration = (3 + Math.random() * 4) + 's';
-    document.body.appendChild(h);
-    setTimeout(() => h.remove(), 7000);
-  }
-  setInterval(spawnHeart, 700); // arka planda hafif kalpler
+  var pick='';
+  document.querySelectorAll('.opt').forEach(function(b){
+    b.addEventListener('click',function(){
+      pick=b.getAttribute('data-msg');
+      document.body.classList.remove('step-where');
+      document.body.classList.add('step-district');
+    });
+  });
+
+  document.querySelectorAll('.dopt').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.getElementById('placeMsg').textContent=pick+'\nBuluşma yeri: '+b.textContent+' 📍';
+      document.body.classList.remove('step-district');
+      document.body.classList.add('done');
+    });
+  });
+
+  document.getElementById('again').addEventListener('click',function(){
+    document.body.classList.remove('done','step-where','step-district');
+    no.classList.remove('free');
+    no.style.left='';no.style.top='';no.style.display='';
+    dodges=0;scale=1;noScale=1;last=0;no.style.transform='';
+    yes.style.transform='';
+    msg.textContent='';
+    document.querySelectorAll('.heart').forEach(function(h){h.remove();});
+  });
+
+  yes.addEventListener('click',function(){
+    document.body.classList.add('step-where');
+    no.style.display='none';
+    var em=['💖','💕','💗','💘','🌸','💞'];
+    for(var i=0;i<60;i++){
+      (function(i){
+        setTimeout(function(){
+          var s=document.createElement('span');
+          s.className='heart';
+          s.textContent=em[i%em.length];
+          s.style.left=Math.random()*100+'vw';
+          s.style.fontSize=(20+Math.random()*28)+'px';
+          s.style.animationDuration=(3+Math.random()*3)+'s';
+          document.body.appendChild(s);
+          setTimeout(function(){s.remove();},6500);
+        },i*90);
+      })(i);
+    }
+  });
+})();
 </script>
 </body>
 </html>
